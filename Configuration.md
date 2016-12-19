@@ -1,4 +1,4 @@
-You can bind a horizontal popup-menu for a ListView, GridView or any View just need a PopupList.java File and a little code.
+You can bind a horizontal popup-menu for a ListView, GridView or any View just only need a PopupList.java File and a little code.
 
 You can Use it like this:
 ```java
