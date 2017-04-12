@@ -23,8 +23,8 @@ public class MainActivity extends AppCompatActivity {
         popupMenuItemList.add(getString(R.string.delete));
         popupMenuItemList.add(getString(R.string.share));
         popupMenuItemList.add(getString(R.string.more));
-        PopupList popupList = new PopupList();
-        popupList.init(this, lv_main, popupMenuItemList, new PopupList.PopupListListener() {
+        PopupList popupList = new PopupList(this);
+        popupList.bind(lv_main, popupMenuItemList, new PopupList.PopupListListener() {
             @Override
             public boolean showPopupList(View adapterView, View contextView, int contextPosition) {
                 return true;
@@ -35,10 +35,9 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(MainActivity.this, contextPosition + "," + position, Toast.LENGTH_SHORT).show();
             }
         });
-        popupList.setIndicatorView(popupList.getDefaultIndicatorView());
 
-        PopupList normalViewPopupList = new PopupList();
-        normalViewPopupList.init(this, btn_long_click, popupMenuItemList, new PopupList.PopupListListener() {
+        PopupList normalViewPopupList = new PopupList(this);
+        normalViewPopupList.bind(btn_long_click, popupMenuItemList, new PopupList.PopupListListener() {
             @Override
             public boolean showPopupList(View adapterView, View contextView, int contextPosition) {
                 return true;
@@ -49,12 +48,85 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(MainActivity.this, contextPosition + "," + position, Toast.LENGTH_SHORT).show();
             }
         });
-        normalViewPopupList.setIndicatorView(normalViewPopupList.getDefaultIndicatorView());
 
         lv_main.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 Toast.makeText(MainActivity.this, "onItemClicked:" + position, Toast.LENGTH_SHORT).show();
+            }
+        });
+        btn_long_click.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, SecondaryActivity.class));
+            }
+        });
+        getData();
+    }
+
+    private void getData() {
+        for (int i = 0; i < 40; i++) {
+            mDataList.add("No." + i);
+        }
+        mDataAdapter.notifyDataSetChanged();
+    }
+
+}
+```
+or
+```java
+public class SecondaryActivity extends AppCompatActivity {
+
+    private ListView lv_main;
+    private List<String> mDataList = new ArrayList<>();
+    private ArrayAdapter<String> mDataAdapter;
+    private List<String> popupMenuItemList = new ArrayList<>();
+    private float mRawX;
+    private float mRawY;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_secondary);
+        lv_main = (ListView) findViewById(R.id.lv_main);
+        mDataAdapter = new ArrayAdapter<>(this, android.R.layout.simple_expandable_list_item_1, mDataList);
+        lv_main.setAdapter(mDataAdapter);
+
+        popupMenuItemList.add(getString(R.string.copy));
+        popupMenuItemList.add(getString(R.string.delete));
+        popupMenuItemList.add(getString(R.string.share));
+        popupMenuItemList.add(getString(R.string.more));
+
+        lv_main.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                mRawX = event.getRawX();
+                mRawY = event.getRawY();
+                return false;
+            }
+        });
+        lv_main.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                Toast.makeText(SecondaryActivity.this, "onItemClicked:" + position, Toast.LENGTH_SHORT).show();
+            }
+        });
+        lv_main.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            @Override
+            public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
+                PopupList popupList = new PopupList(view.getContext());
+                popupList.showPopupListWindow(view, position, mRawX, mRawY, popupMenuItemList, new PopupList.PopupListListener() {
+                    @Override
+                    public boolean showPopupList(View adapterView, View contextView, int contextPosition) {
+                        return true;
+                    }
+
+                    @Override
+                    public void onPopupListClick(View contextView, int contextPosition, int position) {
+                        Toast.makeText(contextView.getContext(), contextPosition + "," + position, Toast.LENGTH_SHORT).show();
+                    }
+                });
+                return true;
             }
         });
         getData();
