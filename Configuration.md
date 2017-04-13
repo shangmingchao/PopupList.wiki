@@ -73,7 +73,48 @@ public class MainActivity extends AppCompatActivity {
 
 }
 ```
-or
+Note：anchorView can't have touch and longClick/itemLongClick Listener if you use `bind()` method，Because `bind()` method will set them for anchorView: 
+```java
+    mAnchorView.setOnTouchListener(new View.OnTouchListener() {
+        @Override
+        public boolean onTouch(View v, MotionEvent event) {
+            mRawX = event.getRawX();
+            mRawY = event.getRawY();
+            return false;
+        }
+    });
+    if (mAnchorView instanceof AbsListView) {
+        ((AbsListView) mAnchorView).setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            @Override
+            public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
+                if (mPopupListListener != null
+                        && !mPopupListListener.showPopupList(parent, view, position)) {
+                    return false;
+                }
+                mAdapterView = parent;
+                mContextView = view;
+                mContextPosition = position;
+                showPopupListWindow();
+                return true;
+            }
+        });
+    } else {
+        mAnchorView.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                if (mPopupListListener != null
+                        && !mPopupListListener.showPopupList(v, v, 0)) {
+                    return false;
+                }
+                mContextView = v;
+                mContextPosition = 0;
+                showPopupListWindow();
+                return true;
+            }
+        });
+    }
+```
+You can use `showPopupListWindow` method to show PopupWindow other than `bind()` method if you really need yourself listener:  
 ```java
 public class SecondaryActivity extends AppCompatActivity {
 
@@ -141,7 +182,9 @@ public class SecondaryActivity extends AppCompatActivity {
 
 }
 ```
-more configurations:
+more configurations：
+* popupList.setIndicatorView(View)
+* popupList.setIndicatorSize(int, int)
 * popupList.setNormalBackgroundColor(int)
 * popupList.setPressedBackgroundColor(int)
 * popupList.setNormalTextColor(int)
